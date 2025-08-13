@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy Birthday!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%; min-height: 100vh;
+      background: #ffe3ed;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .canvas-bg {
+      position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1;
+    }
+    .container {
+      position: relative; z-index: 10;
+      max-width: 530px; width: 97vw;
+      display: flex; align-items: center; flex-direction: column;
+      text-align: center;
+    }
+    .wish-text {
+      font-size: 2.12rem;
+      color: #dc4076;
+      font-weight: 600;
+      line-height: 1.23;
+      margin-bottom: 28px;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 14px #fff3;
+    }
+    /* Cake SVG Styling */
+    .cake-svg {
+      display: block;
+      width: 380px;
+      max-width: 98vw;
+      margin-bottom: 34px;
+      background: none;
+    }
+    .candle-flame {
+      animation: flameFlicker 1.23s infinite alternate;
+      transform-origin: center bottom;
+      transform-box: fill-box;
+    }
+    @keyframes flameFlicker {
+      0%,100% { transform: scaleY(1) scaleX(1); opacity: 1;}
+      29% { transform: scaleY(1.1) scaleX(0.97); opacity: 0.92;}
+      66% { transform: scaleY(0.94) scaleX(1.09); opacity: 0.98;}
+    }
+    /* Button */
+    .click-btn {
+      margin: 21px auto 0 auto;
+      padding: 15px 43px;
+      border: none;
+      outline: none;
+      border-radius: 75px;
+      background: #db568d;
+      color: #fff;
+      font-size: 1.16rem;
+      font-weight: 500;
+      box-shadow: 0 2px 16px #c786a3a7;
+      cursor: pointer;
+      transition: background 0.21s;
+      z-index: 2;
+      letter-spacing: 0.09em;
+    }
+    .click-btn:hover { background: #bf4277; }
+
+    /* Envelope Popup */
+    .envelope-overlay {
+      display: none;
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(255, 227, 237, 0.98);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .envelope-anim {
+      width: 230px;
+      max-width: 90vw;
+      display: block;
+      cursor: default;
+    }
+    .envelope-group {
+      transform-origin: 50% 70%;
+    }
+    .envelope-flap {
+      transform-origin: 50% 0%;
+      transition: transform 0.8s cubic-bezier(.9,.1,.42,1.1);
+    }
+    .envelope-anim.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-letter {
+      transition: transform 0.7s cubic-bezier(.2,1,.27,1.05), opacity 0.3s;
+      opacity: 0;
+      transform: translateY(0);
+    }
+    .envelope-anim.opened .envelope-letter {
+      transform: translateY(-80px);
+      opacity: 1;
+    }
+
+    /* Letter Page */
+    .letter-page {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #ffe3ed;
+      z-index: 2002;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fade-in 1.07s;
+      padding: 16px;
+    }
+    @keyframes fade-in { from {opacity: 0;} to {opacity: 1;} }
+    .letter-paper {
+      width: 95vw;
+      max-width: 490px;
+      min-height: 260px;
+      background: repeating-linear-gradient(
+        124deg,
+        #fff 0px 24px,
+        #ffe3ed 28px 36px,
+        #fff 40px 62px
+      );
+      border-radius: 26px;
+      border: 2.5px solid #edadb9;
+      box-shadow: 0 10px 40px #e088b145, 0 3px 11px #ecced088;
+      padding: 62px 38px 56px 38px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 6vh;
+      margin-bottom: 4vh;
+    }
+    .hearts-border {
+      position: absolute;
+      top: 10px; left: 0; right: 0; bottom: 7px;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hearts-border span {
+      position: absolute;
+      font-size: 21px;
+      color: #d92247;
+      opacity: 0.29;
+    }
+    .letter-content {
+      position: relative;
+      z-index: 2;
+      font-family: 'Georgia', serif;
+      color: #ac4674;
+      font-size: 1.20rem;
+      line-height: 1.77;
+      letter-spacing: 0.01em;
+      background: none;
+    }
+    .close-letter {
+      margin: 0 auto 3vh auto;
+      background: #fff;
+      color: #db3877;
+      border: none;
+      border-radius: 30px;
+      font-size: 1rem;
+      padding: 10px 26px;
+      cursor: pointer;
+      margin-top: 1.3em;
+      box-shadow: 0 2px 8px #e590a188;
+      transition: background 0.2s;
+    }
+    .close-letter:hover {
+      background: #ffe3ed;
+    }
+    @media (max-width: 700px) {
+      .wish-text {
+        font-size: 1.11rem;
+      }
+      .cake-svg,
+      .envelope-anim {
+        width: 97vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="canvas-bg" id="bg-canvas"></canvas>
+
+  <div class="container" id="main-page" role="main">
+    <div class="wish-text">
+      Happy Birthday!<br />
+      Wishing you a year filled with laughter, new memories, and moments that make your heart smile.
+    </div>
+
+    <!-- Clean Cake without chocolate shavings -->
+    <svg class="cake-svg" viewBox="0 0 400 240" aria-label="White forest chocolate cake with candle" role="img" >
+      <!-- Shadow -->
+      <ellipse cx="200" cy="233" rx="100" ry="14" fill="#c0a1b1" opacity="0.23" />
+      <!-- Main creamy layers -->
+      <defs>
+        <radialGradient id="cream1" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#fffceb" />
+          <stop offset="100%" stop-color="#f9e8ed" />
+        </radialGradient>
+        <radialGradient id="cream2" cx="50%" cy="60%" r="75%">
+          <stop offset="0%" stop-color="#fff" />
+          <stop offset="100%" stop-color="#e9e1e8" />
+        </radialGradient>
+        <radialGradient id="topIcing" cx="50%" cy="52%" r="70%">
+          <stop offset="0%" stop-color="#fff" />
+          <stop offset="79%" stop-color="#ffe7e9" />
+          <stop offset="100%" stop-color="#f1e1e8" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="200" cy="170" rx="100" ry="38" fill="url(#cream1)" stroke="#e5d8dd" stroke-width="3.3"/>
+      <ellipse cx="200" cy="145" rx="85" ry="30" fill="url(#cream2)" stroke="#f2e7ee" stroke-width="2.1"/>
+      <!-- Top cream swirls -->
+      <g>
+        <path d="M145,92 Q154,74 170,104 Q180,70 208,105 Q208,70 229,104" fill="none" stroke="#fffefa" stroke-width="7" stroke-linecap="round"/>
+        <path d="M210,110 Q220,80 240,108 Q234,95 250,110" fill="none" stroke="#ffe7ed" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="165" cy="113" rx="7" ry="13" fill="#fff"/>
+        <ellipse cx="183" cy="90" rx="5" ry="7" fill="#fff"/>
+        <ellipse cx="222" cy="94" rx="6.5" ry="6.7" fill="#fff3ef"/>
+      </g>
+      <!-- Decorative pastel cherries -->
+      <ellipse cx="153" cy="92" rx="6" ry="7" fill="#ffe3ed" />
+      <ellipse cx="194" cy="101" rx="8" ry="6" fill="#f9bdda" />
+      <ellipse cx="232" cy="100" rx="5.8" ry="6" fill="#fde6ed" />
+      <!-- Candle -->
+      <rect x="186" y="36" width="25" height="40" rx="9" fill="#fff8fa" stroke="#e9cfc7" stroke-width="2"/>
+      <rect x="191" y="51" width="15" height="15" rx="7" fill="#ffc6fc"/>
+      <ellipse class="candle-flame" cx="198.5" cy="21" rx="11" ry="17" fill="#ffeeb3" />
+      <ellipse class="candle-flame" cx="198.5" cy="15.5" rx="5.7" ry="8.3" fill="#fff2c2" opacity="0.77"/>
+      <!-- Top icing glow -->
+      <ellipse cx="239" cy="154" rx="11.5" ry="5.5" fill="#fff3ea" opacity="0.33"/>
+      <ellipse cx="200" cy="107" rx="87" ry="30" fill="url(#topIcing)" stroke="#dfc9de" stroke-width="2"/>
+    </svg>
+
+    <button class="click-btn" type="button" onclick="showEnvelope()">Click Here</button>
+  </div>
+
+  <!-- Envelope Popup -->
+  <div class="envelope-overlay" id="envelope-spot" role="dialog" aria-modal="true" aria-label="Opening envelope animation">
+    <svg class="envelope-anim" id="envelopeSVG" viewBox="0 0 230 175" aria-hidden="true" focusable="false" >
+      <g class="envelope-group">
+        <rect x="20" y="50" width="190" height="85" rx="10" fill="#fff7ec" stroke="#ead6ca" stroke-width="3"/>
+        <g class="envelope-flap" id="envelopeFlap">
+          <polygon points="20,50 115,18 210,50" fill="#fbecdc" stroke="#ead6ca" stroke-width="3"/>
+        </g>
+        <g>
+          <ellipse cx="115" cy="60" rx="17" ry="12" fill="#fff7ec"/>
+          <path d="M115,66 Q111,60 115,56 Q119,60 115,66Z" fill="#d92247"/>
+          <ellipse cx="113" cy="60" rx="4.4" ry="5.4" fill="#d92247"/>
+          <ellipse cx="117" cy="60" rx="4.4" ry="5.4" fill="#d92247"/>
+          <ellipse cx="115" cy="63.5" rx="5.8" ry="5.1" fill="#d92247"/>
+        </g>
+        <rect class="envelope-letter" x="35" y="62" width="160" height="70" rx="8" fill="#fff" stroke="#ffe3ed" stroke-width="2" style="opacity:0; transform:translateY(0);" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Letter Page -->
+  <div class="letter-page" id="letter-page" role="main">
+    <div class="letter-paper" tabindex="0">
+      <div class="hearts-border" id="hearts-border" aria-hidden="true"></div>
+      <div class="letter-content">
+        Hey,<br/><br/>
+        Today is a reminder of all the smiles you inspire—not just in me, but in everyone lucky enough to know you.<br/><br/>
+        I’ve loved how easy it feels to share a laugh with you, even on ordinary days. Here’s to more stories, more surprises, and the beautiful road ahead.<br/><br/>
+        Happy Birthday! There’s really no one else I’d rather be making all these memories with.
+      </div>
+    </div>
+    <button class="close-letter" type="button" onclick="closeLetter()">Return</button>
+  </div>
+
+  <script>
+    // Celebration background: confetti, balloons, crackers
+    function startCelebration() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      canvas.width = W; canvas.height = H;
+
+      const colors = ['#fdeefa','#ee6f94','#e4c956','#ffafdc','#f9aece','#f9cdde','#ffedae','#d73154','#fed1e7','#fff','#e0bcdf','#6ee5c8','#64a6ee','#e48bb6','#efc8d8'];
+      let confetti = [];
+      let balloons = [];
+      let crackers = [];
+
+      for (let i = 0; i < 175; i++) {
+        confetti.push({
+          x: Math.random() * W,
+          y: Math.random() * -H,
+          r: 8 + Math.random() * 17,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 1.1,
+          shape: Math.random() < 0.68 ? 'rect' : 'circle',
+          angle: Math.random() * 360,
+        });
+      }
+      for (let i = 0; i < 34; i++) {
+        balloons.push({
+          x: 30 + Math.random() * (W - 60),
+          y: H + Math.random() * H,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          r: 34 + Math.random() * 14,
+          vy: 0.86 + Math.random() * 1.18,
+          t: Math.random() * Math.PI * 2,
+        });
+      }
+      for (let i = 0; i < 17; i++) {
+        crackers.push({
+          x: 80 + Math.random() * (W - 160),
+          y: 80 + Math.random() * (H / 2 - 80),
+          r: 0,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          max: 34 + Math.random() * 19,
+          angle: Math.random() * 360,
+        });
+      }
+      function drawBalloon(b) {
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y, b.r * 0.62, b.r, 0, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 13;
+        ctx.fill();
+        ctx.globalAlpha = 0.32;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y + b.r);
+        for (let i = 0; i < 8; i++) ctx.lineTo(b.x + Math.sin(b.t + i) * 5, b.y + b.r + 12 * (i + 1));
+        ctx.strokeStyle = '#e87aa9';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      function drawConfetti(c) {
+        ctx.save();
+        ctx.globalAlpha = 0.98;
+        ctx.fillStyle = c.color;
+        ctx.translate(c.x, c.y);
+        ctx.rotate((c.angle * Math.PI) / 180);
+        if (c.shape === 'rect') ctx.fillRect(-c.r / 2, -c.r / 7, c.r, c.r / 3.5);
+        else {
+          ctx.beginPath();
+          ctx.arc(0, 0, c.r / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      function drawCracker(cr) {
+        ctx.save();
+        ctx.translate(cr.x, cr.y);
+        ctx.rotate((cr.angle * Math.PI) / 180);
+        for (let i = 0; i < 14; ++i) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 7);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(cr.r, 0);
+          ctx.lineWidth = 2.4;
+          ctx.globalAlpha = 0.27 + (i % 2) * 0.23;
+          ctx.strokeStyle = cr.color;
+          ctx.shadowColor = cr.color;
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        confetti.forEach(c => {
+          drawConfetti(c);
+          c.y += c.vy;
+          c.x += c.vx;
+          c.angle += 2 + Math.random() * 3;
+          if (c.y > H + 60) {
+            c.y = -20;
+            c.x = Math.random() * W;
+          }
+        });
+        balloons.forEach(b => {
+          drawBalloon(b);
+          b.y -= b.vy;
+          b.t += 0.012 + Math.random() * 0.014;
+          b.x += Math.sin(b.t) * 0.33;
+          if (b.y < -b.r * 2) {
+            b.y = H + 60;
+            b.x = 30 + Math.random() * (W - 60);
+          }
+        });
+        crackers.forEach(cr => {
+          drawCracker(cr);
+          cr.r += 0.9 + Math.random() * 0.34;
+          if (cr.r > cr.max) {
+            cr.r = 0;
+            cr.x = 80 + Math.random() * (W - 160);
+            cr.y = 70 + Math.random() * (H / 1.5 - 95);
+            cr.color = colors[Math.floor(Math.random() * colors.length)];
+          }
+        });
+        requestAnimationFrame(loop);
+      }
+      loop();
+      window.addEventListener('resize', () => {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+      });
+    }
+    startCelebration();
+
+    // Envelope open animation and letter display
+    function showEnvelope() {
+      const env = document.getElementById('envelope-spot');
+      env.style.display = 'flex';
+      const envSVG = document.getElementById('envelopeSVG');
+      setTimeout(() => {
+        envSVG.classList.add('opened');
+        const letterRect = envSVG.querySelector('.envelope-letter');
+        letterRect.style.opacity = "1";
+        setTimeout(() => {
+          env.style.display = 'none';
+          showLetter();
+          envSVG.classList.remove('opened');
+          letterRect.style.opacity = "0";
+        }, 1500);
+      }, 500);
+    }
+    function showLetter() {
+      document.getElementById('main-page').style.display = 'none';
+      document.getElementById('letter-page').style.display = 'flex';
+      if (!document.getElementById('hearts-border').hasChildNodes()) addHearts();
+      window.scrollTo({ top: 0 });
+    }
+    function closeLetter() {
+      document.getElementById('main-page').style.display = 'flex';
+      document.getElementById('letter-page').style.display = 'none';
+    }
+    function addHearts() {
+      const h = document.getElementById('hearts-border');
+      for (let i = 0; i < 36; i++) {
+        const span = document.createElement('span');
+        span.textContent = "❤";
+        span.style.top = `${Math.random() * 93}%`;
+        span.style.left = `${Math.random() * 92}%`;
+        span.style.transform = `rotate(${Math.random() * 360}deg)`;
+        h.appendChild(span);
+      }
+    }
+  </script>
+</body>
+</html>
